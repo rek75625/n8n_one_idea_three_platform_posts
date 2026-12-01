@@ -1,0 +1,180 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5981fb17-f0dd-4617-bae7-0559f911bec8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "edeaa70d-eb9e-4b80-9a65-b176f4f4e11e",
+              "name": "idea",
+              "value": "Why Agentic AI is Important?",
+              "type": "string"
+            },
+            {
+              "id": "bc3e6645-901b-47b0-a85d-1572a5d5fa0c",
+              "name": "tone",
+              "value": "practical and motivating",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "dc948b1f-2c08-40d5-b48b-ad123e5a34d1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Role: You are an expert social media copywriter.\nTask: Take the provided idea and tone, and write three tailored social media posts for LinkedIn, X, and Instagram.\nFormat: Return valid JSON with three fields: linkedin, x, and instagram.\n- linkedin: Professional style, structured as a few short paragraphs.\n- x: Punchy and engaging, 1 to 2 short sentences maximum, strictly under 220 characters total including spaces, emojis, and hashtags.\n- instagram: Engaging caption tailored for visual storytelling, ending with relevant hashtags.\n\nIdea: {{ $json.idea }}\nTone: {{ $json.tone }}\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c0409e1e-bd77-4d4b-93ce-a026f296c73c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "819b400c-7708-4bdf-b709-f8a2c9a9e9f4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XZbNoti2huLAEBzd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"linkedin\": \"Professional LinkedIn post...\",\n  \"x\": \"Short X post under 280 chars...\",\n  \"instagram\": \"Instagram caption with #hashtags\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        208
+      ],
+      "id": "2abea24d-008f-48a2-95db-66de456f50f5",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const xPost = $input.first().json.output.x;\n\nif (!xPost || xPost.length >= 280) {\n  throw new Error(`Validation Failed: X post is ${xPost ? xPost.length : 0} characters (must be under 280).`);\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "48cbf543-9180-42d8-9735-e68f03ef8213",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2acd6910-02f4-4a54-ae21-80c079d69430",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f50290010858fecab8b00f8a23b752148de09bcc4b47a3982dbd401c1903b37c"
+  },
+  "nodeGroups": [],
+  "id": "i9KDOeFAjzqqHdcd",
+  "tags": []
+}
